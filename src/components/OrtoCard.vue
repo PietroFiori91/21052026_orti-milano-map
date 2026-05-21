@@ -14,11 +14,7 @@ const imageUrl = computed(() => {
 });
 
 const superficie = computed(() => {
-  console.log(selectedOrto.value);
-
   const value = Number(selectedOrto.value?.superficie);
-
-  console.log("SUPERFICIE:", value);
 
   if (Number.isNaN(value) || value <= 0) {
     return null;

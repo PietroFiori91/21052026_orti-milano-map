@@ -3,168 +3,200 @@
 </template>
 
 <script setup>
-import { onMounted } from "vue";
+import { onMounted, watch } from "vue";
 import L from "leaflet";
 import "leaflet.markercluster";
 
 import { getOrti } from "../services/ortiApi";
 import { useOrtoState } from "../state/ortoState";
+import { useFiltersState } from "../state/filtersState";
 
 const { setOrto } = useOrtoState();
+const { selectedMunicipio } = useFiltersState();
 
+let map;
+let clusterGroup;
+let activeMarker = null;
+
+let allOrti = []; // ✅ cache unica
+
+const baseView = {
+  center: [45.4642, 9.19],
+  zoom: 12,
+};
+
+// =========================
+// INIT MAP
+// =========================
 onMounted(async () => {
-  const orti = await getOrti();
+  allOrti = await getOrti();
 
-  console.log("📦 ORTI CARICATI:", orti);
-
-  let activeMarker = null;
-
-  const baseView = {
-    center: [45.4642, 9.19],
-    zoom: 12,
-  };
-
-  const map = L.map("map").setView(baseView.center, baseView.zoom);
+  map = L.map("map", {
+    zoomControl: false, // 👈 QUESTO
+  }).setView(baseView.center, baseView.zoom);
 
   L.tileLayer(
     "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
     { attribution: "" },
   ).addTo(map);
 
-  // =========================
-  // CLUSTER GROUP (NUOVO)
-  // =========================
-  const clusterGroup = L.markerClusterGroup({
+  clusterGroup = L.markerClusterGroup({
     showCoverageOnHover: false,
     maxClusterRadius: 40,
   });
 
   map.addLayer(clusterGroup);
 
-  // =========================
-  // RESET MAP
-  // =========================
-  function resetMap() {
-    setOrto(null);
+  renderMarkers();
 
-    map.flyTo(baseView.center, baseView.zoom, {
-      duration: 0.8,
-    });
+  window.__resetMap = resetMap;
+});
 
-    clusterGroup.eachLayer((m) => {
-      m.setStyle({
-        radius: 8,
-        color: "#7cf7c2",
-        weight: 3,
-        fillColor: "#7cf7c2",
-        fillOpacity: 0.85,
-      });
-    });
+// =========================
+// WATCH FILTER
+// =========================
+watch(selectedMunicipio, () => {
+  renderMarkers();
+});
 
-    activeMarker = null;
-  }
+// =========================
+// RENDER MARKERS
+// =========================
+function renderMarkers() {
+  if (!clusterGroup) return;
 
-  // =========================
-  // MARKERS
-  // =========================
-  orti.forEach((orto, i) => {
-    console.log(`📍 ORTO ${i}:`, orto);
+  clusterGroup.clearLayers();
+  activeMarker = null;
 
-    let lat, lng;
+  const filtered = filterOrti(allOrti);
 
-    // GeoJSON style [lng, lat]
-    if (Array.isArray(orto.lng) && orto.lng.length === 2) {
-      lng = orto.lng[0];
-      lat = orto.lng[1];
-    }
+  filtered.forEach((orto) => {
+    const coords = extractCoords(orto);
+    if (!coords) return;
 
-    // fallback alternative
-    else if (Array.isArray(orto.coordinates)) {
-      lng = orto.coordinates[0];
-      lat = orto.coordinates[1];
-    }
-
-    // standard fields
-    else {
-      lat = Number(orto.lat);
-      lng = Number(orto.lng);
-    }
-
-    if (!lat || !lng || Number.isNaN(lat) || Number.isNaN(lng)) {
-      console.warn("❌ coordinate invalide:", orto);
-      return;
-    }
-
-    console.log("📌 coords:", lat, lng);
+    const { lat, lng } = coords;
 
     const marker = L.circleMarker([lat, lng], {
       radius: 8,
       color: "#7cf7c2",
       weight: 3,
       fillColor: "#7cf7c2",
-      fillOpacity: 0.95,
+      fillOpacity: 0.9,
     });
 
-    // 🔴 NON usare map.addLayer(marker)
+    marker.on("click", () => onMarkerClick(marker, orto, lat, lng));
+    marker.on("mouseover", () => onHover(marker));
+    marker.on("mouseout", () => onOut(marker));
+
     clusterGroup.addLayer(marker);
+  });
+}
 
-    marker.on("click", () => {
-      console.log("🖱 click orto:", orto.nome);
+// =========================
+// FILTER LOGIC
+// =========================
+function filterOrti(orti) {
+  if (!selectedMunicipio.value) return orti;
 
-      setOrto(orto);
+  return orti.filter(
+    (o) => Number(o.municipio) === Number(selectedMunicipio.value),
+  );
+}
 
-      map.flyTo([lat, lng], 15, {
-        duration: 0.8,
-      });
+// =========================
+// COORDINATES SAFE PARSER
+// =========================
+function extractCoords(orto) {
+  let lat, lng;
 
-      // reset stile tutti i marker nel cluster
-      clusterGroup.eachLayer((m) => {
-        m.setStyle({
-          radius: 6,
-          color: "#7cf7c2",
-          weight: 2,
-          fillColor: "#7cf7c2",
-          fillOpacity: 0.3,
-        });
-      });
+  if (Array.isArray(orto.lng) && orto.lng.length === 2) {
+    lng = orto.lng[0];
+    lat = orto.lng[1];
+  } else if (Array.isArray(orto.coordinates)) {
+    lng = orto.coordinates[0];
+    lat = orto.coordinates[1];
+  } else {
+    lat = Number(orto.lat);
+    lng = Number(orto.lng);
+  }
 
-      // highlight selezionato
-      marker.setStyle({
-        radius: 10,
-        color: "#7cf7c2",
-        weight: 3,
-        fillColor: "#7cf7c2",
-        fillOpacity: 1,
-      });
+  if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
 
-      activeMarker = marker;
-    });
+  return { lat, lng };
+}
 
-    // hover UX
-    marker.on("mouseover", () => {
-      if (marker !== activeMarker) {
-        marker.setStyle({
-          radius: 9,
-          fillOpacity: 1,
-          weight: 4,
-        });
-      }
-    });
+// =========================
+// CLICK MARKER
+// =========================
+function onMarkerClick(marker, orto, lat, lng) {
+  setOrto(orto);
 
-    marker.on("mouseout", () => {
-      if (marker !== activeMarker) {
-        marker.setStyle({
-          radius: 8,
-          fillOpacity: 0.85,
-          weight: 3,
-        });
-      }
+  map.flyTo([lat, lng], 15, { duration: 0.8 });
+
+  clusterGroup.eachLayer((m) => {
+    m.setStyle({
+      radius: 6,
+      color: "#7cf7c2",
+      weight: 2,
+      fillColor: "#7cf7c2",
+      fillOpacity: 0.3,
     });
   });
 
-  // expose reset
-  window.__resetMap = resetMap;
-});
+  marker.setStyle({
+    radius: 10,
+    color: "#7cf7c2",
+    weight: 3,
+    fillColor: "#7cf7c2",
+    fillOpacity: 1,
+  });
+
+  activeMarker = marker;
+}
+
+// =========================
+// HOVER
+// =========================
+function onHover(marker) {
+  if (marker === activeMarker) return;
+
+  marker.setStyle({
+    radius: 9,
+    fillOpacity: 1,
+    weight: 4,
+  });
+}
+
+function onOut(marker) {
+  if (marker === activeMarker) return;
+
+  marker.setStyle({
+    radius: 8,
+    fillOpacity: 0.85,
+    weight: 3,
+  });
+}
+
+// =========================
+// RESET
+// =========================
+function resetMap() {
+  setOrto(null);
+
+  map.flyTo(baseView.center, baseView.zoom, { duration: 0.8 });
+
+  clusterGroup.eachLayer((m) => {
+    m.setStyle({
+      radius: 8,
+      color: "#7cf7c2",
+      weight: 3,
+      fillColor: "#7cf7c2",
+      fillOpacity: 0.85,
+    });
+  });
+
+  activeMarker = null;
+}
 </script>
 
 <style scoped>
