@@ -288,7 +288,7 @@ h1 {
 }
 
 .meta-value {
-  font-size: 15px;
+  font-size: 16px;
   color: #eaeaea;
   font-weight: 600;
 }
