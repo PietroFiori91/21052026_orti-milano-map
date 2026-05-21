@@ -1,0 +1,382 @@
+/* ==================================================
+FONT FACE
+================================================== */
+
+@font-face {
+}
+
+/* ==================================================
+ROOT / DESIGN SYSTEM
+================================================== */
+
+:root {
+  /* COLORS */
+  --bg: #0f0f10;
+  --text: #eaeaea;
+  --muted: #a1a1a1;
+  --accent: #7cf7c2;
+
+  /* FONT */
+  --font-main: "", sans-serif;
+  --font-text: "Poppins", sans-serif;
+
+  /* BODY TEXT (ancora più grande) */
+  --text-xs: 0.9rem;
+  --text-sm: 1rem;
+  --text-md: 1.18rem;
+  --text-lg: 1.35rem;
+  --text-xl: 1.55rem;
+
+  /* HEADINGS */
+  --h5: 1.18rem;
+  --h4: 1.45rem;
+  --h3: 1.95rem;
+  --h2: 2.55rem;
+  --h1: 3.35rem;
+
+  /* HERO */
+  --hero: 4rem;
+
+  --radius-btn: 32px;
+}
+
+/* ==================================================
+RESET
+================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-main);
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+  overflow-x: hidden;
+}
+
+/* ==================================================
+BASE ELEMENTS
+================================================== */
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+p {
+  font-family: var(--font-text);
+}
+/* ==================================================
+TEXT UTILITIES
+================================================== */
+
+.text-xs {
+  font-size: var(--text-xs);
+}
+
+.text-sm {
+  font-size: var(--text-sm);
+}
+
+.text-md {
+  font-size: var(--text-md);
+}
+
+.text-lg {
+  font-size: var(--text-lg);
+}
+
+.text-xl {
+  font-size: var(--text-xl);
+}
+
+/* ==================================================
+TYPOGRAPHY
+================================================== */
+
+p {
+  font-size: var(--text-md);
+  line-height: 1.65;
+  color: var(--accent);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--accent);
+}
+
+h1 {
+  font-size: var(--h1);
+  font-weight: 600;
+}
+
+h2 {
+  font-size: var(--h2);
+  font-weight: 550;
+}
+
+h3 {
+  font-size: var(--h3);
+  font-weight: 500;
+}
+
+h4 {
+  font-size: var(--h4);
+  font-weight: 500;
+}
+
+h5 {
+  font-size: var(--h5);
+  font-weight: 500;
+}
+
+/* ==================================================
+CURSORE
+================================================== */
+#cursor-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99999;
+}
+
+.cursor-learn {
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: #27312d;
+  color: white;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 11px;
+  letter-spacing: 0.12em;
+
+  transform: translate(-50%, -50%) scale(0);
+  will-change: transform;
+}
+/* ==================================================
+BUTTON
+================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--primary);
+  color: var(--white);
+  border: none;
+  padding: 14px 30px;
+  border-radius: var(--radius-btn);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition:
+    transform 0.25s ease,
+    opacity 0.25s ease;
+}
+
+.btn-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  display: inline-block;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  opacity: 0.92;
+}
+
+/* ==================================================
+HELPERS
+================================================== */
+
+.text-center {
+  text-align: center;
+}
+.text-start {
+  text-align: start;
+}
+.text-end {
+  text-align: end;
+}
+
+.text-black {
+  font-weight: 900 !important;
+}
+
+.text-bold {
+  font-weight: 700 !important;
+}
+
+.text-semi {
+  font-weight: 600 !important;
+}
+
+.text-medium {
+  font-weight: 500 !important;
+}
+
+.text-regular {
+  font-weight: 400 !important;
+}
+
+.text-thin {
+  font-weight: 300 !important;
+}
+
+/* ==================================================
+GSAP
+================================================== */
+
+.reveal-section {
+  will-change: transform, opacity;
+}
+
+.word-wrap {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.word {
+  display: inline-block;
+}
+
+/* ==================================================
+COLORS
+================================================== */
+.color-dark {
+  color: var(--text-dark);
+}
+.color-primary {
+  color: var(--primary);
+}
+.color-secondary {
+  color: var(--secondary);
+}
+.color-white {
+  color: var(--white);
+}
+/* ==================================================
+CUSTOM
+================================================== */
+.map.focus-mode path {
+  transition: all 0.3s ease;
+}
+
+/* ==================================================
+RESPONSIVE
+================================================== */
+
+/* MOBILE */
+@media (max-width: 576px) {
+  :root {
+    --text-md: 1.08rem;
+    --text-lg: 1.2rem;
+
+    --h3: 1.7rem;
+    --h2: 2.2rem;
+    --h1: 2.9rem;
+
+    --hero: 3.7rem;
+  }
+}
+
+/* TABLET */
+@media (min-width: 577px) and (max-width: 768px) {
+  :root {
+    --hero: 4.7rem;
+    --h1: 3.9rem;
+    --h2: 2.8rem;
+    --h3: 1.9rem;
+  }
+}
+
+/* SMALL DESKTOP */
+@media (min-width: 769px) and (max-width: 992px) {
+  :root {
+    --hero: 5.5rem;
+    --h1: 4.5rem;
+    --h2: 3.1rem;
+    --h3: 2rem;
+  }
+}
+
+/* DESKTOP */
+@media (min-width: 993px) and (max-width: 1200px) {
+  :root {
+    --hero: 6.4rem;
+    --h1: 5.3rem;
+    --h2: 3.6rem;
+  }
+}
+
+/* LARGE */
+@media (min-width: 1201px) and (max-width: 1439px) {
+  :root {
+    --hero: 7rem;
+    --h1: 5.9rem;
+    --h2: 4rem;
+  }
+}
+
+/* XL */
+@media (min-width: 1440px) {
+  :root {
+    --hero: 7.8rem;
+    --h1: 6.6rem;
+    --h2: 4.4rem;
+    --h3: 2.3rem;
+    --text-md: 1.22rem;
+  }
+}
