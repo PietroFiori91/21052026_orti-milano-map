@@ -1,0 +1,71 @@
+:root {
+  --navbar-height: 72px;
+}
+
+/* ==============================
+   MAIN LAYOUT WRAPPER
+============================== */
+
+main {
+  position: relative;
+  flex: 1;
+  width: 100%;
+
+  height: calc(100vh - var(--navbar-height));
+  margin-top: var(--navbar-height);
+  overflow: hidden;
+}
+
+/* ==============================
+   SECTIONS GLOBAL SPACING
+============================== */
+
+main section {
+  padding: 80px 0;
+  width: 100%;
+}
+
+/* ==============================
+   HOME PAGE OVERRIDES
+============================== */
+
+main.home {
+  display: block;
+}
+
+/* HERO BACKGROUND */
+main.home .hero {
+  background-size: cover;
+  background-position: bottom;
+  background-repeat: no-repeat;
+}
+
+/* ==============================
+   LOADER
+============================== */
+
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+}
+
+/* ==============================
+   RESPONSIVE
+============================== */
+
+@media (min-width: 768px) {
+  main section {
+    padding: 100px 0;
+  }
+}
+
+@media (min-width: 1200px) {
+  main section {
+    padding: 140px 0;
+  }
+}

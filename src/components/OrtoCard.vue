@@ -88,23 +88,28 @@ const superficie = computed(() => {
 /* MOBILE FIRST */
 
 .sidebar {
-  position: fixed;
-
+  position: absolute;
   inset: 0;
 
-  width: 100%;
-  height: 100vh;
-
-  background: rgba(10, 10, 10, 0.96);
-
-  backdrop-filter: blur(18px);
+  height: 100%;
 
   z-index: 3000;
 
   overflow-y: auto;
 
-  transform: translateY(100%);
+  inset: 0;
 
+  width: 100%;
+
+  height: 100%;
+
+  top: 0;
+
+  background: rgba(10, 10, 10, 0.96);
+
+  backdrop-filter: blur(18px);
+
+  transform: translateY(100%);
   transition: transform 0.35s ease;
 }
 
@@ -113,8 +118,7 @@ const superficie = computed(() => {
 }
 
 .card {
-  min-height: 100vh;
-
+  min-height: 100%;
   display: flex;
   flex-direction: column;
 }
@@ -354,9 +358,11 @@ h1 {
 
 @media (min-width: 768px) {
   .sidebar {
-    inset: 0 0 0 auto;
-
+    position: absolute;
+    right: 0;
+    left: auto;
     width: 520px;
+    height: 100%;
 
     transform: translateX(100%);
   }
